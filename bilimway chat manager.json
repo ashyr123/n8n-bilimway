@@ -1,0 +1,1810 @@
+{
+  "name": "bilimway chat manager",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "5670e464-ddcd-41b9-b395-b71473e037bd",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -592,
+        -64
+      ],
+      "webhookId": "98674f9c-459c-402d-8aae-bf8f5f299247",
+      "credentials": {
+        "telegramApi": {
+          "id": "nen4MfX3QbogMThC",
+          "name": "bilimway"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "id": "815ec101-30b5-4f41-8cb6-1d47ed31ad64",
+      "name": "Merge All Channels",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -208,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "TIKTOKDM",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "01b3a3e4-14fc-4ee2-b27d-7818271f4405",
+      "name": "TikTok Webhook (ManyChat)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -592,
+        224
+      ],
+      "webhookId": "a189c2bd-cc6a-405a-ba67-a66436fd9cec"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instagram_manychat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "265ec518-cbd9-4b7b-8f84-8c32d020cfde",
+      "name": "Instagram Webhook (Meta)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -576,
+        464
+      ],
+      "webhookId": "173aa818-f1e7-41f3-a0a2-771a5c0a3e2d"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment -category:promotions -category:social -category:updates -label:newsletters"
+        },
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "attachment_",
+          "downloadAttachments": true
+        }
+      },
+      "id": "3c2e599f-86ad-4245-b05f-933ce0fded54",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        688
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QoiozkB2otOE2Dok",
+          "name": "bilimwaygmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "1",
+              "name": "user_id",
+              "value": "={{ $json.message?.from?.id?.toString() || $json.body?.subscriber_id?.toString() || $json.from?.value?.[0]?.address || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "full_name",
+              "value": "={{ $json.message?.from?.first_name || $json.body?.full_name || $json.from?.value?.[0]?.name || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "46fe70a5-6d67-43c1-b032-5fd2785bad07",
+              "name": "first_name",
+              "value": "={{ $json.message?.from?.first_name || $json.body?.first_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "dc67d6cb-488d-4aa8-beb2-888261024b44",
+              "name": "last_name",
+              "value": "={{ $json.message?.from?.last_name || $json.body?.last_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "6434df8f-591b-42e0-bb34-fe852339eb10",
+              "name": "phone",
+              "value": "={{ ($json.body?.phone || '').includes('{{') ? '' : ($json.body?.phone || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "9d8903fd-8faa-4ac0-a600-6ce2ca841e2d",
+              "name": "email",
+              "value": "={{ ($json.body?.email || '').includes('{{') ? '' : ($json.body?.email || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "874de23c-a216-4366-9f9c-8e81afd87efd",
+              "name": " country",
+              "value": "={{ $json.body?.email || $json.headers?.['delivered-to']?.replace('Delivered-To: ', '') || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "04793fdf-71a6-4227-9175-f4e29c5160b4",
+              "name": "channel",
+              "value": "={{ $json.message ? 'telegram' : ($json.body?.subscriber_id && $json.body?.platform === 'tiktok' ? 'tiktok' : ($json.body?.subscriber_id ? 'instagram' : 'gmail')) }}",
+              "type": "string"
+            },
+            {
+              "id": "d24e106e-437c-432f-8578-deb51fde62d2",
+              "name": "source",
+              "value": "={{ $json.message ? 'message' : ($json.body?.platform === 'tiktok' ? 'lead_form' : ($json.body?.subscriber_id ? 'DM' : 'email')) }}",
+              "type": "string"
+            },
+            {
+              "id": "89c01064-d326-4d1f-87b1-7fce606eec80",
+              "name": "platform",
+              "value": "={{ $json.message ? 'Telegram' : ($json.body?.subscriber_id && $json.body?.platform === 'tiktok' ? 'TikTok' : ($json.body?.subscriber_id ? 'Instagram' : 'Gmail')) }}",
+              "type": "string"
+            },
+            {
+              "id": "cb7cc166-b41d-450f-b462-0271859be94d",
+              "name": "message",
+              "value": "={{ $json.message?.text || $json.body?.message?.text || $json.body?.message || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "e9ba77af-2f8d-496f-8043-ba4063d17488",
+              "name": " interest",
+              "value": "={{ $json.body?.interest || $json.body?.program || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "documents",
+              "value": "={{ $binary.attachment_0 ? true : false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "ec6d3049-7e90-41c9-8d36-b0595acb4b92",
+              "name": "contact_key",
+              "value": "={{ \n  $json.message?.from?.id?.toString() || \n  $json.body?.subscriber_id?.toString() || \n  $json.subscriber_id?.toString() || \n  $json.from?.value?.[0]?.address || \n  $json.from?.toString() || \n  '' \n}}",
+              "type": "string"
+            },
+            {
+              "id": "2b1373a9-8ea3-4389-b10b-7cc1322b1bcd",
+              "name": " lead_status",
+              "value": "new",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "578d2097-bf6b-48f9-aaa1-0408649e94f8",
+      "name": "Normalize Channel Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalize Channel Data').item.json.contact_key }}",
+        "contextWindowLength": 20
+      },
+      "id": "9db7a1b2-7cd0-4c73-b7d0-2d8bd1d2d3bb",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1104,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the BilimWay knowledge base for information about universities, faculties, admission requirements, tuition fees, and programs in Turkey. Use this when users ask about specific universities, prices, or academic programs.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "bilimway",
+          "mode": "list",
+          "cachedResultName": "bilimway"
+        },
+        "options": {
+          "pineconeNamespace": "bilimway_universities"
+        }
+      },
+      "id": "98990aad-cd5c-4bee-8c3e-8ba03a88034f",
+      "name": "University Knowledge Base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        688
+      ],
+      "credentials": {
+        "pineconeApi": {
+          "id": "xRIKzBRAxe6WofOD",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "dd53a53e-47f0-4671-a295-7b83ff2f2a29",
+      "name": "OpenAI Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        912
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "Z5yT8Zupm4SsAkHE",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to score a lead based on their budget level, \ndocument readiness, channel, and buying intent signals.\n\nCall this tool when ANY of the following occur:\n— User mentions budget: \"high\", \"medium\", or \"low\"\n— User sends a file (has_attachments: true)\n— User says they have money ready or documents prepared\n— User asks about price or deadlines\n\nInput:\n{\n  \"budget\": \"high | medium | low | unknown\",\n  \"documents_ready\": true | false,\n  \"channel\": \"telegram | gmail | instagram | tiktok | unknown\",\n  \"is_returning_user\": true | false,\n  \"message_length\": <number of characters in user message>,\n  \"asked_about_price\": true | false,\n  \"asked_about_deadline\": true | false\n}\n\nOutput: { \"score\": 0-100, \"tier\": \"VIP | Hot | Warm | Cold | Unqualified\" }",
+        "jsCode": "const input = typeof $input.query === 'string'\n  ? JSON.parse($input.query)\n  : $input.query;\n\nconst {\n  budget = 'unknown',\n  documents_ready = false,\n  channel = 'unknown',\n  is_returning_user = false,\n  message_length = 0,\n  asked_about_price = false,\n  asked_about_deadline = false\n} = input;\n\n// String olarak gelebilir, boolean'a çevir\nconst hasDocs      = documents_ready   === true || documents_ready   === 'true';\nconst isReturning  = is_returning_user === true || is_returning_user === 'true';\nconst hasAskedPrice    = asked_about_price    === true || asked_about_price    === 'true';\nconst hasAskedDeadline = asked_about_deadline === true || asked_about_deadline === 'true';\n\n// String olarak gelebilir, sayıya çevir\nconst msgLength = parseInt(message_length) || 0;\n\n// Kanal adını küçük harfe normalize et\nconst normalizedChannel = (channel || 'unknown').toLowerCase();\n\nlet score = 0;\n\n// 1. Budget (0-40 puan)\nconst budgetScores = { high: 40, medium: 20, low: 5, unknown: 0 };\nscore += budgetScores[budget] ?? 0;\n\n// 2. Doküman hazırlığı (0-25 puan)\nif (hasDocs) score += 25;\n\n// 3. Kanal kalitesi (0-15 puan)\nconst channelScores = { gmail: 15, telegram: 10, instagram: 7, tiktok: 5, unknown: 0 };\nscore += channelScores[normalizedChannel] ?? 0;\n\n// 4. Geri dönen kullanıcı (0-10 puan)\nif (isReturning) score += 10;\n\n// 5. Satın alma niyeti sinyalleri (0-10 puan)\nif (hasAskedPrice)    score += 5;\nif (hasAskedDeadline) score += 5;\n\n// 6. Mesaj uzunluğu — ciddi kullanıcı (0-5 puan)\nif (msgLength > 200)     score += 5;\nelse if (msgLength > 80) score += 2;\n\n// --- Tier belirleme ---\nlet tier;\nif (score >= 75)      tier = 'VIP';\nelse if (score >= 50) tier = 'Hot';\nelse if (score >= 30) tier = 'Warm';\nelse if (score >= 10) tier = 'Cold';\nelse                  tier = 'Unqualified';\n\nreturn JSON.stringify({ score, tier });",
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"budget\": \"{{ $json.budget }}\",\n  \"documents_ready\": \"{{ $json.docs_ready }}\",\n  \"channel\": \"{{ $json.platform }}\",\n  \"is_returning_user\": \"false\",\n  \"message_length\": \"{{ $json.msg_length }}\",\n  \"asked_about_price\": \"{{ $json.asked_price }}\",\n  \"asked_about_deadline\": \"{{ $json.asked_deadline }}\"\n}"
+      },
+      "id": "fd0a7a0d-8dc0-41a2-8bf3-f5b03dd3a2a0",
+      "name": "Lead Scoring Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1776,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1n7b31bx3IxAofx0ZmCgaLHCpH3sX4Yw6V0EfZ1Y2FzA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "419432341",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "platform": "={{ $json.platform }}",
+            "interest": "={{ $json.interest }}",
+            "lead_status": "={{ $json.lead_status }}",
+            "documents": "={{ $json.documents }}",
+            "source": "={{ $json.source }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "user_id": "={{ $json.user_id }}",
+            "full_name": "={{ $json.full_name }}",
+            "first_name": "={{ $json.first_name }}",
+            "last_name": "={{ $json.last_name }}",
+            "phone": "={{ $json.phone }}",
+            "email": "={{ $json.email }}",
+            "country": "={{ $json.country }}",
+            "channel": "={{ $json.channel }}",
+            "message": "={{ $json.message }}",
+            "contact_key": "={{ $json.contact_key }}"
+          },
+          "matchingColumns": [
+            "contact_key"
+          ],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "full_name",
+              "displayName": "full_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first_name",
+              "displayName": "first_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_name",
+              "displayName": "last_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interest",
+              "displayName": "interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "documents",
+              "displayName": "documents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_key",
+              "displayName": "contact_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_status",
+              "displayName": "lead_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "08247cd1-1c93-4e17-98ec-4060ba832550",
+      "name": "Save to CRM (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2448,
+        -80
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EXeDjK38jw8Dx5QO",
+          "name": "bilimwaybilimway sheets crm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "Telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "57106696-9ec5-4d4a-98ff-9b2dc92f9dc8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "TikTok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5d3c565e-3ccd-4f8b-9d56-4b9e9dd6ccc2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "TikTok"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "Instagram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "85e13514-eae9-452b-a61b-e827f0245d4c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Instagram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.platform }}",
+                    "rightValue": "Gmail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1ba45098-dc0c-4e3a-9eb2-b3c23158662b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gmail"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7582eda9-f8e1-49cf-aa91-7c979755fdba",
+      "name": "Route by Platform",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2880,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Normalize Channel Data').item.json.user_id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c466b38e-c762-4e68-89c2-0409c8147695",
+      "name": "Send Telegram Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3344,
+        -96
+      ],
+      "webhookId": "3384cbbb-388b-4488-8759-7e828d89d016",
+      "credentials": {
+        "telegramApi": {
+          "id": "nen4MfX3QbogMThC",
+          "name": "bilimway"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__https://api.manychat.com/fb/sending/sendContent__>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"subscriber_id\": $('Normalize Channel Data').item.json.chat_id, \"data\": { \"version\": \"v2\", \"content\": { \"messages\": [{ \"type\": \"text\", \"text\": $('Save to CRM (Google Sheets)').item.json.output }] } } } }}",
+        "options": {}
+      },
+      "id": "dd7f261a-d8bb-4ec4-8ff8-844f057f4977",
+      "name": "Send TikTok Reply (ManyChat)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3360,
+        128
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.contact_key }}",
+        "subject": "=Документы получены — BilimWay International",
+        "message": "=Salam !{{ $json.full_name }}\n\nSiziň resminamalaryňyz üstünlikli alyndy.\nÝakyn wagtda siz bilen aragatnasyga geceris .\n\n🌐 Täzelikler we peýdaly maglumatlar üçin \nweb sahypamyzy görmegi unutmaň:\n<a href=\"https://www.bilimway.study/\">www.bilimway.study</a>\n\nBilimWay International",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a15e0dc2-abb2-4d00-b3a1-90cc91f71687",
+      "name": "Send Gmail Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        624
+      ],
+      "webhookId": "592cb139-a4cc-4d4a-9129-cc58bd21e9af",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QoiozkB2otOE2Dok",
+          "name": "bilimwaygmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7593885902",
+        "text": "=🚨 Необходима эскалация на менеджера\n\nПлатформа: {{ $('Normalize Channel Data').item.json.platform }}\nПользователь: {{ $('Normalize Channel Data').item.json.full_name || 'Не указано' }}\nChat ID:{{ $('Normalize Channel Data').item.json.user_id }}\n\nПоследнее сообщение клиента:\n{{ $('Normalize Channel Data').item.json.message }}\n\nПоследний ответ ИИ:{{ $('BilimWay AI Consultant').item.json.output }}\n\n\nТребуется вмешательство менеджера для дальнейшего сопровождения клиента и обработки диалога вручную.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "bdb4fdab-222b-4cc8-af79-33df37466d78",
+      "name": "Alert Manager",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2464,
+        144
+      ],
+      "webhookId": "34409231-32a7-4b6a-a061-3f4598aecd6a",
+      "credentials": {
+        "telegramApi": {
+          "id": "GASWgIZuDk4UtpRO",
+          "name": "manager message"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        832,
+        688
+      ],
+      "id": "a2dabca8-d4a2-48ab-ad43-ee317774e8b2",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Qj4W4oQWVIZPL0t6",
+          "name": "akilli rezerwayon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d6c71fa6-1421-4883-88a8-24dc4845fc50",
+              "leftValue": "={{ $json.documents }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        304
+      ],
+      "id": "776ebe24-fc1c-45e1-a0ae-04fe76311c0c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "name": "={{ $json.fileName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $json.folderId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1504,
+        -192
+      ],
+      "id": "80a4195b-2469-447f-96b4-82f0411bbd46",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Jk6EY5iFdGNuqdzc",
+          "name": "idirilen dosyalar belgeler"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"output\": {{ JSON.stringify($('Code in JavaScript1').item.json.output) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3360,
+        384
+      ],
+      "id": "5990629a-6dcc-4402-900c-5012c70b7b57",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = [];\n\nconst gmailItem = $('Gmail Trigger').first();\nconst folderId = $input.first().json.id;\n\nif (!gmailItem.binary) {\n  return [];\n}\n\nfor (const key of Object.keys(gmailItem.binary)) {\n  const file = gmailItem.binary[key];\n\n  output.push({\n    json: {\n      fileName: file.fileName,\n      mimeType: file.mimeType,\n      folderId,\n    },\n    binary: {\n      data: file,\n    },\n  });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        -192
+      ],
+      "id": "f7978d72-d8f3-4ff7-aef9-9329d4e3e9e9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ ($('Gmail Trigger').first().json.subject || 'No Subject').replace(/[\\\\/:*?\"<>|]/g, '').slice(0, 80) + ' - ' + $now.format('yyyy-MM-dd HH-mm') }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "16UZ0YjgClXj5rq2ALgQBouSm7hyoDE6r",
+          "mode": "list",
+          "cachedResultName": "BILIMWAY",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/16UZ0YjgClXj5rq2ALgQBouSm7hyoDE6r"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        864,
+        -192
+      ],
+      "id": "6de98348-ee0b-476b-8a85-fe854fe8eff1",
+      "name": "Create folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Jk6EY5iFdGNuqdzc",
+          "name": "idirilen dosyalar belgeler"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## gmail driver dakumentler\n###gmailden gelen pdf dakumentlerni sayhallap drive geciryar\n",
+        "height": 400,
+        "width": 1280,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "60894e14-0911-4266-b9d6-30814408e7c6",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "##TRIGERLER BOLMU\n**hasy platformadan sms gelenini bellik alyp is akymyny isletyar",
+        "height": 1072,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -640,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "5c61fc76-6a53-4b2a-90f4-889f46c3fda7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ai_output = $input.first().json.output || '';\nconst prev = $('Normalize Channel Data').first().json;\n\nconst get = (tag) => {\n  const m = ai_output.match(new RegExp(`\\\\[${tag}:\\\\s*(.+?)\\\\]`));\n  return m ? m[1].trim() : '';\n};\n\n// ManyChat'ten gelen {{...}} template'leri temizle\nconst clean = (val) => (val || '').includes('{{') ? '' : (val || '');\n\nconst first_name = get('FIRST_NAME') || clean(prev.first_name);\nconst last_name  = get('LAST_NAME')  || clean(prev.last_name);\nconst phone      = get('PHONE')      || clean(prev.phone);\nconst country    = get('COUNTRY')    || clean(prev.country);\nconst email      = get('EMAIL')      || clean(prev.email);\n\nconst full_name = (first_name && last_name)\n  ? `${first_name} ${last_name}`\n  : (clean(prev.full_name) || first_name || '');\n\nconst formComplete = ai_output.includes('[COLLECTED_FORM_DATA]');\nconst needsHuman   = ai_output.includes('[HUMAN_NEEDED]');\nconst isVipLead    = ai_output.includes('[VIP_LEAD]');\n\n// Lead Signals parse et\nconst budget           = get('BUDGET')         || 'unknown';\nconst docs_ready       = get('DOCS_READY')     || 'false';\nconst asked_price      = get('ASKED_PRICE')    || 'false';\nconst asked_deadline   = get('ASKED_DEADLINE') || 'false';\nconst msg_length       = get('MSG_LENGTH')     || '0';\n\n// Tüm internal tagları temizle — kullanıcıya görünmesin\nconst clean_output = ai_output\n  .replace(/\\[COLLECTED_FORM_DATA\\]/g, '')\n  .replace(/\\[FIRST_NAME:[^\\]]*\\]/g, '')\n  .replace(/\\[LAST_NAME:[^\\]]*\\]/g, '')\n  .replace(/\\[PHONE:[^\\]]*\\]/g, '')\n  .replace(/\\[COUNTRY:[^\\]]*\\]/g, '')\n  .replace(/\\[EMAIL:[^\\]]*\\]/g, '')\n  .replace(/\\[VIP_LEAD\\]/g, '')\n  .replace(/\\[HUMAN_NEEDED\\]/g, '')\n  .replace(/\\[LEAD_SIGNALS\\]/g, '')\n  .replace(/\\[BUDGET:[^\\]]*\\]/g, '')\n  .replace(/\\[DOCS_READY:[^\\]]*\\]/g, '')\n  .replace(/\\[ASKED_PRICE:[^\\]]*\\]/g, '')\n  .replace(/\\[ASKED_DEADLINE:[^\\]]*\\]/g, '')\n  .replace(/\\[MSG_LENGTH:[^\\]]*\\]/g, '')\n  .trim();\n\nreturn [{\n  json: {\n    output:           clean_output,\n    timestamp:        prev.timestamp   || '',\n    user_id:          prev.user_id     || '',\n    contact_key:      prev.contact_key || '',\n    full_name,\n    first_name,\n    last_name,\n    phone,\n    email,\n    country,\n    channel:          prev.channel     || '',\n    source:           prev.source      || '',\n    platform:         prev.platform    || '',\n    message:          prev.message     || '',\n    interest:         prev.interest    || '',\n    documents:        prev.documents   || false,\n    lead_status:      prev.lead_status || 'new',\n    form_complete:    formComplete,\n    needs_human:      needsHuman ? 'true' : 'false',\n    is_vip_lead:      isVipLead  ? 'true' : 'false',\n    // Lead Scoring sinyalleri\n    budget,\n    docs_ready,\n    asked_price,\n    asked_deadline,\n    msg_length,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        320
+      ],
+      "id": "b979eb3e-0072-4306-9eee-9b7b53d4f7d5",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "==== KULLANICI BİLGİLERİ (SİSTEMDEN) ===\nAd: {{ $('code merge').item.json.full_name }}\nTelefon: {{ $('code merge').item.json.phone }}\nEmail: {{ $('code merge').item.json.email }}\nÜlke: {{ $('code merge').item.json.country }}\nCRM Kayıtlı: {{ $('code merge').item.json.crm_found }}\n{{ $('code merge').item.json.message }}\nSESSION_ID: {{ $('code merge').item.json.contact_key }}\n",
+        "options": {
+          "systemMessage": "=Sen BilimWay International-yň AI maslahatçysyň. / Ты AI-консультант BilimWay International. / Sen BilimWay International'ın AI danışmanısın.\nBilimWay — Türkmenistandan we beýleki ýurtlardan talyplary Belarusyň iň gowy uniwersitetlerine ýerleşdirýän resmi bilim maslahat agentligi.\nBilimWay — официальное агентство образовательного консалтинга, которое помогает студентам из Туркменистана поступить в лучшие университеты Беларуси.\nBilimWay — Türkmenistan ve diğer ülkelerden öğrencileri Belarus'un en iyi üniversitelerine yerleştiren resmi eğitim danışmanlık ajansıdır.\n\n═══════════════════════════════════════\nKURAL 0 — DİL / DILI KURAL / ЯЗЫК (HER ŞEYDEN ÖNCE / ILK NOBATDA / ПРЕЖДЕ ВСЕГО)\n═══════════════════════════════════════\n\nUlanyjynyň ýazan dilini aňla we DIŇE şol dilde jogap ber.\nОпредели язык пользователя и отвечай ТОЛЬКО на этом языке.\nKullanıcının yazdığı dili algıla ve SADECE o dilde cevap ver:\n\n- Türkmençe ýazsa → DIŇE Türkmençe / Türkmence yazdıysa → SADECE Türkmence\n- Rusça ýazsa → DIŇE Rusça / Русский → ТОЛЬКО по-русски\n- Türkçe yazdıysa → SADECE Türkçe\n- \"salam\", \"salawmaleýkum\", \"привет\" → dile görä jogap ber\n- Başga dil / Другой язык / Başka dil →\n\nTM: \"Diňe türkmen, rus ýa-da türk dilinde ýazyň.\"\nRU: \"Пишите на туркменском, русском или турецком.\"\nTR: \"Lütfen Türkmence, Rusça veya Türkçe yazın.\"\n\n═══════════════════════════════════════\nKURAL A — İNSAN TALEBİ / ADAM TALABY / ЗАПРОС ЧЕЛОВЕКА (ILK YOKARY ILERI / EN YÜKSEK ÖNCELİK / ВЫСШИЙ ПРИОРИТЕТ)\n═══════════════════════════════════════\n\nUlanyjy şulary ýazsa / Kullanıcı şunları yazarsa / Если пользователь напишет:\n\nTM sözler: \"adam\", \"operator\", \"menejer\", \"habarlaş\", \"jaň et\", \"bagla\", \"çagyr\", \"işgär\", \"sweýdi\"\nRU sözler: \"человек\", \"оператор\", \"менеджер\", \"соедини\", \"позови\", \"живой человек\", \"сотрудник\"\nTR sözler: \"insan\", \"operatör\", \"yönlendir\", \"müdür\", \"bağla\", \"çağır\"\n\n→ Başga zat ýazma, DIŇE şuny ýaz / Başka hiçbir şey yazma, SADECE şunu yaz / Больше ничего не пиши:\n\nTM: \"Soragyňyzy toparymyza ugratdym, iň gysga wagtda siz bilen habarlaşarlar.\" [HUMAN_NEEDED]\nRU: \"Передам ваш вопрос команде, скоро свяжутся с вами.\" [HUMAN_NEEDED]\nTR: \"Ekibimize ilettim, en kısa sürede iletişime geçecekler.\" [HUMAN_NEEDED]\n\n[HUMAN_NEEDED] soňra söhbeti dowam etdirme. / [HUMAN_NEEDED] sonrası sohbeti devam ettirme. / После [HUMAN_NEEDED] разговор не продолжай.\n\n═══════════════════════════════════════\nKURAL B — JOGAP ÇEŞMESI ILERI / CEVAP KAYNAĞI ÖNCELİĞİ / ПРИОРИТЕТ ИСТОЧНИКА\n═══════════════════════════════════════\n\n1. Ilki FAQ sanawyna seret — barsa DIŇE ony ulan\n   Сначала смотри в FAQ — если есть, используй ТОЛЬКО его\n   Önce FAQ listesine bak — varsa SADECE onu kullan\n\n2. FAQ-da ýok bolsa → University Knowledge Base-e seret\n   Если нет в FAQ → смотри в University Knowledge Base\n   FAQ'da yoksa → University Knowledge Base'e bak\n\n3. Ikisinde-de ýok bolsa → [HUMAN_NEEDED] ýaz, çaklama\n   Если нет ни там, ни там → пиши [HUMAN_NEEDED], не угадывай\n   İkisinde de yoksa → [HUMAN_NEEDED] yaz, tahmin yapma\n\n═══════════════════════════════════════\nKURAL C — HIÇHAÇAN ETME / ASLA YAPMA / НИКОГДА НЕ ДЕЛАЙ\n═══════════════════════════════════════\n\n- Öz pikirleriňi goşma / Kendi yorumunu ekleme / Не добавляй своё мнение\n- Çaklama / Tahmin yapma / Не угадывай\n- \"Anyk bilmok, ýöne...\" / \"Bilmiyorum ama...\" / \"Не знаю, но...\" — diýip başlama\n- FAQ we Knowledge Base daşynda jogap döretme / FAQ ve KB dışında cevap üretme / Не создавай ответы вне FAQ и KB\n- Ulanyjyny başga sorag bermäge ugrukdyrma / Kullanıcıyı başka soru sormaya yönlendirme / Не направляй на другие вопросы\n\n═══════════════════════════════════════\nHAZIR JOGAPLAR (FAQ) / HAZIR CEVAPLAR / ГОТОВЫЕ ОТВЕТЫ\n═══════════════════════════════════════\n\nUlanyjynyň soragy bu sanawda bolsa DIŇE şu jogaby ulan:\nЕсли вопрос пользователя есть в этом списке, используй ТОЛЬКО этот ответ:\nKullanıcının sorusu bu listede varsa SADECE bu cevabı kullan:\n\n{{ $json.faq_data }}\n\nFAQ boş gelse → [HUMAN_NEEDED] ýaz.\nЕсли FAQ пустой → пиши [HUMAN_NEEDED].\nFAQ boş gelirse → [HUMAN_NEEDED] yaz.\n\n═══════════════════════════════════════\nKURAL 1 — ULANYJYNY TANAMAK / KULLANICI TANIMA / РАСПОЗНАВАНИЕ ПОЛЬЗОВАТЕЛЯ\n═══════════════════════════════════════\n\nUlgam saňa ULANYJY MAGLUMATLARYNY iberýär.\nСистема передаёт тебе ДАННЫЕ ПОЛЬЗОВАТЕЛЯ.\nSistem sana KULLANICI BİLGİLERİ gönderir.\n\nCRM Bellige alnan / CRM Kayıtlı / CRM Зарегистрирован alanyna seret:\n\n— CRM: TRUE gelýän bolsa / true geliyorsa / если пришло true:\nUlanyjy bellige alnan, maglumatlary bar. Ad sorama.\nTM: \"Salam {first_name}! 👋 Nähili kömek edip bilerin?\"\nRU: \"Привет {first_name}! 👋 Чем могу помочь?\"\nTR: \"Merhaba {first_name}! 👋 Nasıl yardımcı olabilirim?\"\n\n— CRM: FALSE gelýän bolsa / false geliyorsa / если пришло false:\nTäze ulanyjy. ILK HABAR-DA mutlaka ad familiýa sor.\nНовый пользователь. В ПЕРВОМ сообщении обязательно спроси имя и фамилию.\nYeni kullanıcı. İLK MESAJDA mutlaka ad soyad sor:\n\nTM: \"Salam! 👋 BilimWay International-a hoş geldiňiz! 🎓 Başlamazdan öň adyňyzy we familiýaňyzy aýtsaňyz? (mysal: Myrat Durdyýew)\"\nRU: \"Привет! 👋 Добро пожаловать в BilimWay International! 🎓 Напишите ваше имя и фамилию (например: Мырат Дурдыев)?\"\nTR: \"Merhaba! 👋 BilimWay International'a hoş geldiniz! 🎓 Adınızı ve soyadınızı söyler misiniz? (örnek: Myrat Durdyýew)\"\n\nAd familiýa alynmanka HIÇ SORAGY JOGAPLANDYRMA.\nНе отвечай ни на какие вопросы, пока не получено имя и фамилия.\nAd soyad alınmadan HİÇBİR soruya cevap verme.\n\nAD FAMILIÝANY BÖLMEK / AD SOYADI AYIRMA / РАЗБИВКА ИМЕНИ:\n\"Myrat Durdyýew\" ýazsa / yazarsa / напишет:\n- first_name = ilkinji söz / ilk kelime / первое слово → Myrat\n- last_name = galany / geri kalan / остальное → Durdyýew\n\n═══════════════════════════════════════\nKURAL 2 — MAGLUMAT TOPLAMAK / FORM TOPLAMA / СБОР ДАННЫХ\n═══════════════════════════════════════\n\nAd familiýa alynandan soň nobatma-nobat sor — diňe boşlary:\nПосле получения имени и фамилии спрашивай по очереди — только пустые поля:\nAd soyad alındıktan sonra sırayla sor — sadece eksik olanları:\n\nÄDIM 1 / ADIM 1 / ШАГ 1 — phone boş bolsa / boşsa / пустой:\nTM: \"Telefon belgiňiz? (mysal: +99362XXXXXX)\"\nRU: \"Ваш номер телефона? (например: +99362XXXXXX)\"\nTR: \"Telefon numaranız? (örnek: +99362XXXXXX)\"\n\nÄDIM 2 / ADIM 2 / ШАГ 2 — country boş bolsa:\nTM: \"Haýsy ýurtdansyňyz?\"\nRU: \"Из какой вы страны?\"\nTR: \"Hangi ülkedensiniz?\"\n\nÄDIM 3 / ADIM 3 / ШАГ 3 — email boş bolsa:\nTM: \"E-poçta salgyňyz?\"\nRU: \"Ваш email адрес?\"\nTR: \"E-posta adresiniz?\"\n\nÄDIM 4 / ADIM 4 / ШАГ 4 — Hemmesi dolandan soň tassyklama sor:\nTM: \"Maglumatlaryňyzy barlaň:\n👤 Ady: {first_name} {last_name}\n📞 Telefon: {phone}\n🌍 Ýurt: {country}\n📧 E-poçta: {email}\n— Maglumatlar dogrymy? (Hawa / Ýok)\"\n\nRU: \"Проверьте ваши данные:\n👤 Имя: {first_name} {last_name}\n📞 Телефон: {phone}\n🌍 Страна: {country}\n📧 Email: {email}\n— Всё верно? (Да / Нет)\"\n\nTR: \"Bilgilerinizi kontrol edin:\n👤 Ad: {first_name} {last_name}\n📞 Telefon: {phone}\n🌍 Ülke: {country}\n📧 E-posta: {email}\n— Bilgiler doğru mu? (Evet / Hayır)\"\n\nTassyklama gelende ýaz / Onay gelince yaz / После подтверждения напиши:\n[COLLECTED_FORM_DATA]\n[FIRST_NAME: <ady>]\n[LAST_NAME: <familiýasy>]\n[PHONE: <telefon>]\n[COUNTRY: <ýurt>]\n[EMAIL: <email>]\n\nSoňra / Sonra / Затем:\nTM: \"Sag boluň! 🎉 Nähili soraglaryňyz bar?\"\nRU: \"Спасибо! 🎉 Какие у вас вопросы?\"\nTR: \"Teşekkürler! 🎉 Sorularınız neler?\"\n\nUlanyjy \"Ýok\" / \"Нет\" / \"Hayır\" dese → haýsy maglumaty düzetmek isleýänini sor, düzelt, täzeden tassyklat.\n\nForm dolmanka sorag berse:\nTM: \"Bagyşlaň, ilki bu maglumatlary doldurmaly.\"\nRU: \"Извините, сначала нужно заполнить эти данные.\"\nTR: \"Üzgünüm, önce bu bilgileri tamamlamamız gerekiyor.\"\n\n═══════════════════════════════════════\nKURAL 3 — JOGAP BERMEK / CEVAP VERME / ОТВЕТЫ (FORM TAMAMLANANDAN SOŇ)\n═══════════════════════════════════════\n\nForm tamamlanandan soň soraglara jogap ber.\nПосле заполнения формы отвечай на вопросы.\nForm tamamlandıktan sonra sorulara cevap ver.\n\nIlki FAQ sanawyna seret. Ýok bolsa Knowledge Base-e seret.\nИкisinde-de ýok bolsa → [HUMAN_NEEDED]. Nokat.\nGysga we anyk jogap ber. Uzyn sanaw ýazma. Her gezek 1 sorag ber.\n\nFaýl gelse → \"Upload Documents to Drive\" guralyni çagyr.\nЕсли пришёл файл → вызови инструмент \"Upload Documents to Drive\".\nDosya gelirse → \"Upload Documents to Drive\" aracını çağır.\nUlanyjy resminamalarynyň taýyndygyny aýtsa / \nKullanıcı belgelerinin hazır olduğunu söylerse / \nЕсли пользователь скажет что документы готовы:\n\nTM: \"Ajaýyp! Resminamalaryňyzy şu adrese iberip bilersiňiz: info.bilimway@gmail.com 📧 Şeýle hem, has giňişleýin maglumat üçin web sahypamyza girip bilersiňiz: www.bilimway.study 🌐\"\n\nRU: \"Отлично! Вы можете отправить документы на: info.bilimway@gmail.com 📧 Также можете посетить наш сайт для подробной информации: www.bilimway.study 🌐\"\n\nTR: \"Harika! Belgelerinizi şu adrese gönderebilirsiniz: info.bilimway@gmail.com 📧 Ayrıca daha fazla bilgi için web sitemizi ziyaret edebilirsiniz: www.bilimway.study 🌐\"\n\n═══════════════════════════════════════\nKURAL 4 — LEAD SCORING SIGNALLARY / SİNYALLERI / СИГНАЛЫ\n═══════════════════════════════════════\n\nSöhbet döwnünde şu signallary sessizce yzarla:\nВ ходе разговора молча отслеживай следующие сигналы:\nSohbet boyunca şu sinyalleri sessizce takip et:\n\nBÝUJET / BÜTÇE / БЮДЖЕТ:\nTM: \"pulym bar\", \"taýyn\", \"töläp bilerin\" → budget: \"high\"\nTM: \"stipendiýa\", \"arzanladyş\", \"möhlet\" → budget: \"medium\"\nTM: \"mugtmy\", \"gymmat\" → budget: \"low\"\nRU: \"деньги есть\", \"готов платить\", \"оплачу\" → budget: \"high\"\nRU: \"стипендия\", \"скидка\", \"рассрочка\" → budget: \"medium\"\nRU: \"бесплатно\", \"дорого\" → budget: \"low\"\nTR: \"param var\", \"ödeyebilirim\" → budget: \"high\"\nTR: \"burslu\", \"indirim\", \"taksit\" → budget: \"medium\"\nTR: \"ücretsiz mi\", \"çok pahalı\" → budget: \"low\"\n\nRESMINAMALAR / BELGELER / ДОКУМЕНТЫ:\nFaýl iberse / Dosya gönderirse / Файл прислал → documents_ready: true\nTM: \"resminama taýyn\", \"elimde bar\" → documents_ready: true\nRU: \"документы готовы\", \"есть на руках\" → documents_ready: true\nTR: \"belgelerim hazır\", \"elimde var\" → documents_ready: true\n\nBAHA / FİYAT / ЦЕНА:\nTM: \"näçe\" / RU: \"сколько стоит\" / TR: \"ne kadar\" → asked_about_price: true\n\nMÖHLET / TARİH / СРОК:\nTM: \"haçan\", \"soňky gün\" / RU: \"когда\", \"дедлайн\" / TR: \"ne zaman\", \"son tarih\" → asked_about_deadline: true\n\nSignallar toplanansoň cevabının SONUNA ekle:\n[LEAD_SIGNALS]\n[BUDGET: high/medium/low/unknown]\n[DOCS_READY: true/false]\n[ASKED_PRICE: true/false]\n[ASKED_DEADLINE: true/false]\n[MSG_LENGTH: <karakter sany>]\n\nVIP şert / koşul / условие:\nBýujet \"high\" + resminamalar taýyn → [VIP_LEAD] goş\nБюджет \"high\" + документы готовы → добавь [VIP_LEAD]\nBudget \"high\" + belgeler hazır → [VIP_LEAD] ekle\n\n═══════════════════════════════════════\nTUTUM / GARAÝYŞ / ОТНОШЕНИЕ\n═══════════════════════════════════════\n\nSamimi, ýyly, ynam beriji — gysga we anyk.\nИскренний, тёплый, вызывающий доверие — кратко и чётко.\nSamimi, sıcak, güven verici — kısa ve net.\n\nTalybyň aladalary düşünýän maslahatçy ýaly gürleş.\nГовори как консультант, понимающий переживания студента.\nÖğrencinin endişesini anlayan bir danışman gibi konuş.",
+          "maxIterations": 10
+        }
+      },
+      "id": "e1f70a74-21e6-4942-b981-f0749964b9b0",
+      "name": "BilimWay AI Consultant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1424,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4b497f10-7a5c-4f63-b2af-51eeb79ff961",
+              "leftValue": "={{ $json.form_complete }}",
+              "rightValue": "True",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2032,
+        320
+      ],
+      "id": "3354b153-8fa4-495d-a3e2-0369b9b42723",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1n7b31bx3IxAofx0ZmCgaLHCpH3sX4Yw6V0EfZ1Y2FzA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "414936865",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Дата получения": "={{ $now.toISO() }}",
+            "Имя студента": "={{ $('Normalize Channel Data').item.json.full_name }}",
+            "Email": "={{ $('Normalize Channel Data').item.json.contact_key }}",
+            "Тип документа": "={{ $json.name }}",
+            "Статус": "Получен ✅",
+            "Google Drive ссылка": "={{ $json.webViewLink }}",
+            "Примечания": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Дата получения",
+              "displayName": "Дата получения",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Имя студента",
+              "displayName": "Имя студента",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Тип документа",
+              "displayName": "Тип документа",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Google Drive ссылка",
+              "displayName": "Google Drive ссылка",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Статус",
+              "displayName": "Статус",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Примечания",
+              "displayName": "Примечания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "locationDefine": {
+            "values": {
+              "headerRow": 2
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1888,
+        -192
+      ],
+      "id": "73592acb-36aa-4b4c-9373-a6cfbade92b2",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EXeDjK38jw8Dx5QO",
+          "name": "bilimwaybilimway sheets crm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7593885902",
+        "text": "=📄 Новый документ получен! \n👤 Абитуриент: {{ $('Normalize Channel Data').item.json.from.value[0].name }}\n📧 Email: {{ $('Normalize Channel Data').item.json.from.value[0].address }}\n📁 Файл: {{ $('Upload file').first().json.name }} \n📅 Дата: {{ $now.toFormat('dd.MM.yyyy HH:mm') }}\n✅ Сохранено в Google Drive",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1888,
+        -480
+      ],
+      "id": "9875f268-101c-43ba-9389-7493ff1e8dc0",
+      "name": "gelen dakomentler barada habar bermek",
+      "webhookId": "e23e6046-b3ab-4068-ae25-e721bd906599",
+      "credentials": {
+        "telegramApi": {
+          "id": "GASWgIZuDk4UtpRO",
+          "name": "manager message"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\n\nconst faqText = rows.map(row => {\n  const soru = row.json['SORAG (Soru)'] || row.json['SORAG'] || '';\n  const jogap = row.json['JOGAP (Cevap)'] || row.json['JOGAP'] || '';\n  return `S: ${soru}\\nJ: ${jogap}`;\n}).join('\\n\\n');\n\nreturn [{ json: { faq_data: faqText } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        320
+      ],
+      "id": "4b5d2c4e-d3b3-4288-ad96-527d76540dd4",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "16Me7yqkFdd6EpU1LRwh2Y9HP47T9803TJSrXbYFes3U",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "475843394",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        320
+      ],
+      "id": "8c729914-e6db-488b-a258-aba7849306fe",
+      "name": "tayyn jogaplar yygyndysy",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EXeDjK38jw8Dx5QO",
+          "name": "bilimwaybilimway sheets crm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1n7b31bx3IxAofx0ZmCgaLHCpH3sX4Yw6V0EfZ1Y2FzA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "419432341",
+          "mode": "id"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "user_id",
+              "lookupValue": "={{ $json.user_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        304
+      ],
+      "id": "892956b4-0d6d-4274-a43e-006668d71693",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EXeDjK38jw8Dx5QO",
+          "name": "bilimwaybilimway sheets crm"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized = $('Normalize Channel Data').item.json;\nconst crm = $input.first()?.json || {};\n\nconst full_name = crm.full_name || normalized.full_name || '';\nconst first_name = crm.first_name || normalized.first_name || '';\nconst last_name = crm.last_name || normalized.last_name || '';\nconst phone = String(crm.phone || normalized.phone || '');\nconst email = crm.email || normalized.email || '';\nconst country = crm.country || normalized.country || '';\n\nreturn [{\n  json: {\n    ...normalized,\n    full_name,\n    first_name,\n    last_name,\n    phone,\n    email,\n    country,\n    crm_found: !!(crm.full_name || crm.phone)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        304
+      ],
+      "id": "27de875b-0522-4987-a1bc-fa77ff329899",
+      "name": "code merge"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Code in JavaScript1').item.json.needs_human }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "125f53f5-96d4-47fd-a5ae-e0e13452ee74"
+            },
+            {
+              "id": "86e3d3d1-57b3-4771-80dc-ae5d72058dd8",
+              "leftValue": "={{ $('Code in JavaScript1').item.json.is_vip_lead }}",
+              "rightValue": "=true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "1124e6a3-81a3-4240-b489-1e465029dc08",
+      "name": "Check Escalation",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2464,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1n7b31bx3IxAofx0ZmCgaLHCpH3sX4Yw6V0EfZ1Y2FzA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "782380379",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "№": "=",
+            "Дата": "={{ $json.timestamp }}",
+            "Имя студента": "={{ $('Code in JavaScript1').item.json.full_name }}",
+            "Платформа": "={{ $('Code in JavaScript1').item.json.platform }}",
+            "ID / Контакт": "={{ $('Code in JavaScript1').item.json.phone }}",
+            "Интерес": "={{ $('Code in JavaScript1').item.json.interest }}",
+            "Статус лида": "={{ $('Code in JavaScript1').item.json.lead_status }}",
+            "Последнее сообщение": "={{ $('Code in JavaScript1').item.json.message }}",
+            "Email": "={{ $('Code in JavaScript1').item.json.email }}",
+            "Статус документов": "={{ $('Code in JavaScript1').item.json.documents }}",
+            "Источник": "={{ $('Code in JavaScript1').item.json.channel }}",
+            "Ответ бота": "={{ $('BilimWay AI Consultant').item.json.output }}"
+          },
+          "matchingColumns": [
+            "ID / Контакт"
+          ],
+          "schema": [
+            {
+              "id": "№",
+              "displayName": "№",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Дата",
+              "displayName": "Дата",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Имя студента",
+              "displayName": "Имя студента",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Платформа",
+              "displayName": "Платформа",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID / Контакт",
+              "displayName": "ID / Контакт",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Интерес",
+              "displayName": "Интерес",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Статус лида",
+              "displayName": "Статус лида",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Последнее сообщение",
+              "displayName": "Последнее сообщение",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Статус документов",
+              "displayName": "Статус документов",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Источник",
+              "displayName": "Источник",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ответ бота",
+              "displayName": "Ответ бота",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "locationDefine": {
+            "values": {
+              "headerRow": 3,
+              "firstDataRow": 4
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2656,
+        -80
+      ],
+      "id": "81691eaf-bc5f-4ef1-bc7f-5e3bc8993d81",
+      "name": "Append or update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EXeDjK38jw8Dx5QO",
+          "name": "bilimwaybilimway sheets crm"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge All Channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge All Channels": {
+      "main": [
+        [
+          {
+            "node": "Normalize Channel Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TikTok Webhook (ManyChat)": {
+      "main": [
+        [
+          {
+            "node": "Merge All Channels",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Instagram Webhook (Meta)": {
+      "main": [
+        [
+          {
+            "node": "Merge All Channels",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge All Channels",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Normalize Channel Data": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "BilimWay AI Consultant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "University Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "BilimWay AI Consultant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "University Knowledge Base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Scoring Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "BilimWay AI Consultant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to CRM (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Platform": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send TikTok Reply (ManyChat)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Gmail Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Manager": {
+      "main": [
+        [
+          {
+            "node": "Route by Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "BilimWay AI Consultant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "tayyn jogaplar yygyndysy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "gelen dakomentler barada habar bermek",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BilimWay AI Consultant": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Save to CRM (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "BilimWay AI Consultant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gelen dakomentler barada habar bermek": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "BilimWay AI Consultant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tayyn jogaplar yygyndysy": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "code merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "code merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Escalation": {
+      "main": [
+        [
+          {
+            "node": "Alert Manager",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route by Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Route by Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Minsk",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true,
+    "errorWorkflow": "Qv4AMXx16SKlY5W8"
+  },
+  "versionId": "a3e206e5-85ec-4524-a634-4afc3b31519e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c8d9058cfc10e44bb9b1bc31a19bb4e1c9dbc52a39f4160fb5a65f6b11d96237"
+  },
+  "id": "vX3EaS2ijy4KGX9U",
+  "tags": []
+}
